@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets and local config: never commit
+.env
+*.key
+*-credentials.json
+
+# Data and model artefacts (versioned via manifests, not git)
+data/raw/
+data/processed/
+indexes/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
