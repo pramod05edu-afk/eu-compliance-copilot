@@ -10,14 +10,19 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "pydantic-settings>=2.6",
+    "httpx>=0.28",
+    "lxml>=5.3",
 ]
+
+[project.scripts]
+copilot-ingest = "compliance_copilot.ingest.cli:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
-    "httpx>=0.28",
     "ruff>=0.8",
+    "lxml-stubs>=0.5",
     "mypy>=1.13",
     "pre-commit>=4.0",
 ]

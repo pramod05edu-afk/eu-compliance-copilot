@@ -38,5 +38,13 @@ jobs:
       - name: Type check (mypy)
         run: uv run mypy
 
+      - name: Download and parse the corpus (EU Publications Office)
+        run: |
+          uv run copilot-ingest download
+          uv run copilot-ingest parse
+
+      - name: Verify corpus against the committed manifest
+        run: uv run copilot-ingest verify
+
       - name: Tests with coverage
         run: uv run pytest
