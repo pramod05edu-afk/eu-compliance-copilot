@@ -1,0 +1,26 @@
+{"id": "dev-en-01", "lang": "en", "question": "Which AI practices are prohibited under the AI Act?", "relevant": ["ai_act:art:5"]}
+{"id": "dev-en-02", "lang": "en", "question": "How does the regulation define an AI system?", "relevant": ["ai_act:art:3"]}
+{"id": "dev-en-03", "lang": "en", "question": "Under which conditions is an AI system classified as high-risk?", "relevant": ["ai_act:art:6"]}
+{"id": "dev-en-04", "lang": "en", "question": "Are AI systems used in education or recruitment considered high-risk?", "relevant": ["ai_act:anx:III"]}
+{"id": "dev-en-05", "lang": "en", "question": "Do I have to tell users that they are talking to a chatbot or that content is a deepfake?", "relevant": ["ai_act:art:50"]}
+{"id": "dev-en-06", "lang": "en", "question": "What must the technical documentation of a high-risk AI system contain?", "relevant": ["ai_act:anx:IV", "ai_act:art:11"]}
+{"id": "dev-en-07", "lang": "en", "question": "What obligations do providers of general-purpose AI models have?", "relevant": ["ai_act:art:53"]}
+{"id": "dev-en-08", "lang": "en", "question": "How high can fines be for using a prohibited AI practice?", "relevant": ["ai_act:art:99"]}
+{"id": "dev-en-09", "lang": "en", "question": "How must humans be able to oversee a high-risk AI system?", "relevant": ["ai_act:art:14"]}
+{"id": "dev-en-10", "lang": "en", "question": "What does the AI Act require regarding AI literacy of staff?", "relevant": ["ai_act:art:4"]}
+{"id": "dev-en-11", "lang": "en", "question": "From which date does the AI Act apply?", "relevant": ["ai_act:art:113"]}
+{"id": "dev-en-12", "lang": "en", "question": "What is an AI regulatory sandbox?", "relevant": ["ai_act:art:57"]}
+{"id": "dev-en-13", "lang": "en", "question": "What essential cybersecurity requirements must products with digital elements meet?", "relevant": ["cra:anx:I"]}
+{"id": "dev-en-14", "lang": "en", "question": "What are the obligations of manufacturers under the Cyber Resilience Act?", "relevant": ["cra:art:13"]}
+{"id": "dev-en-15", "lang": "en", "question": "Within what time must a manufacturer report an actively exploited vulnerability?", "relevant": ["cra:art:14"]}
+{"id": "dev-en-16", "lang": "en", "question": "Which products count as important products with digital elements?", "relevant": ["cra:art:7", "cra:anx:III"]}
+{"id": "dev-en-17", "lang": "en", "question": "How long must a manufacturer provide security updates (support period)?", "relevant": ["cra:art:13"]}
+{"id": "dev-en-18", "lang": "en", "question": "What must an importer check before placing a product with digital elements on the market?", "relevant": ["cra:art:19"]}
+{"id": "dev-de-01", "lang": "de", "question": "Welche KI-Praktiken sind verboten?", "relevant": ["ai_act:art:5"]}
+{"id": "dev-de-02", "lang": "de", "question": "Welche Pflichten haben Betreiber von Hochrisiko-KI-Systemen?", "relevant": ["ai_act:art:26"]}
+{"id": "dev-de-03", "lang": "de", "question": "Muss ich offenlegen, dass ein Text oder Bild von einer KI erzeugt wurde?", "relevant": ["ai_act:art:50"]}
+{"id": "dev-de-04", "lang": "de", "question": "Wie hoch können die Geldbußen bei Verstößen gegen die KI-Verordnung sein?", "relevant": ["ai_act:art:99"]}
+{"id": "dev-de-05", "lang": "de", "question": "Welche Pflichten haben Hersteller nach der Cyberresilienzverordnung?", "relevant": ["cra:art:13"]}
+{"id": "dev-de-06", "lang": "de", "question": "Innerhalb welcher Frist muss eine aktiv ausgenutzte Schwachstelle gemeldet werden?", "relevant": ["cra:art:14"]}
+{"id": "dev-de-07", "lang": "de", "question": "Welche Cybersicherheitsanforderungen gelten für Produkte mit digitalen Elementen?", "relevant": ["cra:anx:I"]}
+{"id": "dev-de-08", "lang": "de", "question": "Wann hat ein KI-Modell mit allgemeinem Verwendungszweck ein systemisches Risiko?", "relevant": ["ai_act:art:51"]}
