@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "regulation": "ai_act",
+      "celex": "32024R1689",
+      "lang": "en",
+      "source_url": "https://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1",
+      "raw_file": "data/raw/ai_act_en.xhtml",
+      "raw_sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+      "raw_bytes": 1262391,
+      "processed_file": "data/processed/ai_act_en.jsonl",
+      "processed_sha256": "cfb97ac5b589284a6348db657cbcaae52918e898c24729b9bee843fe56127936",
+      "counts": {
+        "anx": 13,
+        "art": 113,
+        "rct": 180
+      }
+    },
+    {
+      "regulation": "ai_act",
+      "celex": "32024R1689",
+      "lang": "de",
+      "source_url": "https://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0004.03/DOC_1",
+      "raw_file": "data/raw/ai_act_de.xhtml",
+      "raw_sha256": "126daa7d62d9b0e9f4700d9ba5504b4a59ca9205b8764a1a27e40817d3144b3b",
+      "raw_bytes": 1338179,
+      "processed_file": "data/processed/ai_act_de.jsonl",
+      "processed_sha256": "e2e66068c7f9fc190239e164409dfb3c125d711713c54da85a0f51c4c0faf86b",
+      "counts": {
+        "anx": 13,
+        "art": 113,
+        "rct": 180
+      }
+    },
+    {
+      "regulation": "cra",
+      "celex": "32024R2847",
+      "lang": "en",
+      "source_url": "https://publications.europa.eu/resource/cellar/21b7d4eb-a6e2-11ef-85f0-01aa75ed71a1.0006.03/DOC_1",
+      "raw_file": "data/raw/cra_en.xhtml",
+      "raw_sha256": "fe0cca4a0caec50e7cf5a91432b94a19b211f86be8584fdba56372bdcea571ed",
+      "raw_bytes": 710696,
+      "processed_file": "data/processed/cra_en.jsonl",
+      "processed_sha256": "ba0381b30b002bc1beacbcc49114131f66973c6ee9b6d001e024b464667989ac",
+      "counts": {
+        "anx": 8,
+        "art": 71,
+        "rct": 130
+      }
+    },
+    {
+      "regulation": "cra",
+      "celex": "32024R2847",
+      "lang": "de",
+      "source_url": "https://publications.europa.eu/resource/cellar/21b7d4eb-a6e2-11ef-85f0-01aa75ed71a1.0004.03/DOC_1",
+      "raw_file": "data/raw/cra_de.xhtml",
+      "raw_sha256": "fc6657b1db56de3dd9c839686a4d3bf456836e996758f95cf3e9db36ec60566e",
+      "raw_bytes": 750814,
+      "processed_file": "data/processed/cra_de.jsonl",
+      "processed_sha256": "332a06d43f5a9353b429a21dea15fad92fdce6374c2ade9022067fc536b18e82",
+      "counts": {
+        "anx": 8,
+        "art": 71,
+        "rct": 130
+      }
+    }
+  ]
+}
