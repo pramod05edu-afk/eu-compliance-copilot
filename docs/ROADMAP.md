@@ -21,7 +21,7 @@ Each tool is in because a job ad asks for it or because the system can't run wit
 |------|-----------------|-----|
 | Code quality | Python 3.12, uv, ruff, mypy (basic mode), pytest, pre-commit | Basic for any job; CI runs them |
 | CI/CD | GitHub Actions, GitHub Container Registry | CI/CD gap |
-| Retrieval | rank-bm25, NumPy vector index, embeddings (Gemini API in prod, small local model in tests) | Core of the system; no vector DB needed for a few thousand chunks |
+| Retrieval | rank-bm25, NumPy vector index, multilingual MiniLM embeddings on CPU via fastembed (ADR 0003) | Core of the system; no vector DB needed for a few thousand chunks |
 | LLM | Groq or Gemini behind one client class, Pydantic structured output | Provider abstraction is a common interview topic |
 | Agent | LangGraph (small graph), MCP Python SDK | Agents and MCP gap |
 | Serving | FastAPI + one simple HTML page, Docker | Already on CV, now used properly |

@@ -9,7 +9,7 @@ and it is deployed on Azure Container Apps.
 
 > Research demo, not legal advice.
 
-> Status: **Step 2, retrieval.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **Step 3, golden set + eval gate.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -22,6 +22,8 @@ uv run copilot-ingest all    # download AI Act + CRA (DE/EN) and build data/mani
 uv run copilot-ingest verify # check the data matches the committed manifest
 uv run copilot-retrieval compare   # Recall@5 of BM25, dense and hybrid on the dev set
 uv run copilot-retrieval search "Welche KI-Praktiken sind verboten?" --lang de
+uv run copilot-eval report         # all methods on the 80-question golden set, plus misses
+uv run copilot-eval gate           # what CI runs: fails if quality drops below the baseline
 uv run pytest                # run the test suite
 uv run uvicorn compliance_copilot.api.main:app --reload   # http://127.0.0.1:8000/health
 ```
@@ -34,7 +36,9 @@ src/compliance_copilot/   application code (src layout)
   ingest/                 download, parse and manifest for the regulations
   retrieval/              chunking, BM25, dense (local embeddings) and hybrid search
   evaluation/             labelled questions and retrieval metrics
-data/eval/dev.jsonl       labelled dev questions (EN + DE)
+data/eval/dev.jsonl       26 dev questions for tuning (EN + DE)
+data/eval/golden.jsonl    80 held-out golden questions (60 EN, 20 DE, 10 unanswerable)
+data/eval/baseline.json   metrics the CI eval gate compares against
 data/manifest.json        source URLs, SHA-256 hashes and counts of the corpus
 tests/                    pytest tests
 docs/                     roadmap, step guides, architecture decision records
@@ -52,17 +56,22 @@ Texts come from the EU Publications Office (Cellar API). See [ADR 0002](docs/adr
 
 ## Retrieval results
 
-Dev set: 26 questions (18 EN, 8 DE), labelled with the provision ids that answer them.
-Recall is measured on provisions (what we cite), not on chunks.
+Golden set (held out, never used for tuning): 80 questions, 70 answerable (52 EN, 18 DE),
+labelled with the provision ids that answer them. Recall counts provisions, which is what the
+copilot cites, rather than chunks.
 
-| Method | Recall@5 EN (n=18) | Recall@5 DE (n=8) | Recall@5 all | MRR@10 |
+| Method | Recall@5 EN (n=52) | Recall@5 DE (n=18) | Recall@5 all | MRR@10 |
 |---|---|---|---|---|
-| BM25 | 0.694 | 0.875 | 0.750 | 0.660 |
-| Dense (multilingual MiniLM, CPU) | 0.778 | 0.875 | 0.808 | 0.680 |
-| **Hybrid (RRF)** | **0.833** | **1.000** | **0.885** | **0.718** |
+| BM25 | 0.808 | 0.806 | 0.807 | 0.624 |
+| Dense (multilingual MiniLM, CPU) | 0.721 | 0.639 | 0.700 | 0.480 |
+| RRF (BM25 + dense) | 0.865 | 0.722 | 0.829 | 0.646 |
+| **Hybrid (RRF + recital weight 0.5)** | **0.923** | **0.806** | **0.893** | **0.773** |
 
-A small dev set, so treat differences of one question (about 0.04) as noise.
-The larger, held-out evaluation comes in Step 3. See [ADR 0003](docs/adr/0003-local-embeddings-and-hybrid-retrieval.md).
+The recital weight was tuned on the 26-question dev set and checked once on the golden set.
+Every pull request runs the **eval gate**: CI fails if hybrid Recall@5 or MRR drops by more than
+0.02 against [`data/eval/baseline.json`](data/eval/baseline.json).
+See [ADR 0003](docs/adr/0003-local-embeddings-and-hybrid-retrieval.md) and
+[ADR 0004](docs/adr/0004-golden-set-and-eval-gate.md).
 
 ## Development workflow
 
