@@ -14,7 +14,7 @@ from collections.abc import Mapping
 
 from compliance_copilot.retrieval.base import Hit, Retriever
 
-DEFAULT_KIND_WEIGHTS: Mapping[str, float] = {"art": 1.0, "anx": 1.0, "rct": 0.5}
+DEFAULT_KIND_WEIGHTS: Mapping[str, float] = {"art": 1.0, "anx": 1.0, "rct": 1.0}
 
 
 def reciprocal_rank_fusion(rankings: list[list[Hit]], k: int = 60) -> list[Hit]:
