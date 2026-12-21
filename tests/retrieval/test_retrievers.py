@@ -8,7 +8,11 @@ from compliance_copilot.retrieval.bm25 import BM25Retriever
 from compliance_copilot.retrieval.chunking import Chunk
 from compliance_copilot.retrieval.dense import DenseRetriever, fingerprint, load_or_build_matrix
 from compliance_copilot.retrieval.embeddings import HashingEmbedder, normalize
-from compliance_copilot.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
+from compliance_copilot.retrieval.hybrid import (
+    HybridRetriever,
+    apply_kind_weights,
+    reciprocal_rank_fusion,
+)
 
 
 def test_bm25_finds_keyword_match(chunks: list[Chunk]) -> None:
@@ -72,3 +76,22 @@ def test_top_provisions_deduplicates_chunks(chunks: list[Chunk]) -> None:
     second_chunk = a.model_copy(update={"id": a.provision_id + "#1"})
     hits = [Hit(a, 3), Hit(second_chunk, 2), Hit(chunks[1], 1)]
     assert top_provisions(hits, k=5) == [a.provision_id, chunks[1].provision_id]
+
+
+def test_chunk_kind_comes_from_provision_id(chunks: list[Chunk]) -> None:
+    assert [c.kind for c in chunks] == ["art", "art", "art", "rct"]
+
+
+def test_kind_weights_push_recitals_down(chunks: list[Chunk]) -> None:
+    recital, article = chunks[3], chunks[0]
+    hits = [Hit(recital, 1.0), Hit(article, 0.8)]
+    weighted = apply_kind_weights(hits, {"rct": 0.5})
+    assert [h.chunk.id for h in weighted] == [article.id, recital.id]
+    assert weighted[1].score == pytest.approx(0.5)
+
+
+def test_hybrid_without_kind_weights_is_plain_rrf(chunks: list[Chunk]) -> None:
+    bm25 = BM25Retriever(chunks, "en")
+    plain = HybridRetriever([bm25], kind_weights=None, name="rrf")
+    assert plain.name == "rrf"
+    assert plain.search("innovation", k=1)[0].chunk.kind == "rct"
