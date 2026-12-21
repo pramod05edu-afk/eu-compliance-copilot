@@ -1,0 +1,17 @@
+{
+  "k": 5,
+  "method": "hybrid",
+  "metrics": {
+    "mrr": 0.7735,
+    "recall_all": 0.8929,
+    "recall_de": 0.8056,
+    "recall_en": 0.9231
+  },
+  "questions": "data/eval/golden.jsonl",
+  "tolerance": {
+    "mrr": 0.02,
+    "recall_all": 0.02,
+    "recall_de": 0.06,
+    "recall_en": 0.04
+  }
+}
