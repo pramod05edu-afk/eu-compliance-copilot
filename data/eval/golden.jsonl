@@ -1,0 +1,80 @@
+{"id": "gold-en-01", "lang": "en", "question": "Does the AI Act apply to AI used only for military or national security purposes?", "relevant": ["ai_act:art:2"]}
+{"id": "gold-en-02", "lang": "en", "question": "What is the purpose of the AI Act?", "relevant": ["ai_act:art:1"]}
+{"id": "gold-en-03", "lang": "en", "question": "What does the term 'deployer' mean in the AI Act?", "relevant": ["ai_act:art:3"]}
+{"id": "gold-en-04", "lang": "en", "question": "Is emotion recognition in the workplace allowed?", "relevant": ["ai_act:art:5"]}
+{"id": "gold-en-05", "lang": "en", "question": "Can police use real-time facial recognition in public spaces?", "relevant": ["ai_act:art:5"]}
+{"id": "gold-en-06", "lang": "en", "question": "Is social scoring of citizens by AI banned?", "relevant": ["ai_act:art:5"]}
+{"id": "gold-en-07", "lang": "en", "question": "Can a system listed as high-risk be exempted if it only performs a narrow procedural task?", "relevant": ["ai_act:art:6"]}
+{"id": "gold-en-08", "lang": "en", "question": "What must a risk management process for a high-risk AI system include?", "relevant": ["ai_act:art:9"]}
+{"id": "gold-en-09", "lang": "en", "question": "What quality criteria apply to training, validation and testing datasets?", "relevant": ["ai_act:art:10"]}
+{"id": "gold-en-10", "lang": "en", "question": "Do high-risk AI systems have to log events automatically?", "relevant": ["ai_act:art:12"]}
+{"id": "gold-en-11", "lang": "en", "question": "What information must instructions for use give to deployers?", "relevant": ["ai_act:art:13"]}
+{"id": "gold-en-12", "lang": "en", "question": "What level of accuracy and resilience against attacks is required for high-risk AI?", "relevant": ["ai_act:art:15"]}
+{"id": "gold-en-13", "lang": "en", "question": "What must a provider's quality management system cover?", "relevant": ["ai_act:art:17"]}
+{"id": "gold-en-14", "lang": "en", "question": "How long must providers keep the technical documentation available for authorities?", "relevant": ["ai_act:art:18"]}
+{"id": "gold-en-15", "lang": "en", "question": "What must a provider do if its high-risk AI system is not in conformity after it was placed on the market?", "relevant": ["ai_act:art:20"]}
+{"id": "gold-en-16", "lang": "en", "question": "What has an importer of a high-risk AI system to verify?", "relevant": ["ai_act:art:23"]}
+{"id": "gold-en-17", "lang": "en", "question": "When does a distributor or deployer become the provider of a high-risk AI system?", "relevant": ["ai_act:art:25"]}
+{"id": "gold-en-18", "lang": "en", "question": "Which deployers have to carry out a fundamental rights impact assessment?", "relevant": ["ai_act:art:27"]}
+{"id": "gold-en-19", "lang": "en", "question": "Which conformity assessment procedure applies to a high-risk AI system?", "relevant": ["ai_act:art:43", "ai_act:anx:VI"]}
+{"id": "gold-en-20", "lang": "en", "question": "What must the EU declaration of conformity for an AI system contain?", "relevant": ["ai_act:art:47", "ai_act:anx:V"]}
+{"id": "gold-en-21", "lang": "en", "question": "How must the CE marking be affixed to a high-risk AI system?", "relevant": ["ai_act:art:48"]}
+{"id": "gold-en-22", "lang": "en", "question": "Do high-risk AI systems have to be registered in an EU database?", "relevant": ["ai_act:art:49", "ai_act:art:71"]}
+{"id": "gold-en-23", "lang": "en", "question": "Do AI-generated images need to be marked in a machine-readable way?", "relevant": ["ai_act:art:50"]}
+{"id": "gold-en-24", "lang": "en", "question": "What compute threshold presumes that a general-purpose AI model has high-impact capabilities?", "relevant": ["ai_act:art:51"]}
+{"id": "gold-en-25", "lang": "en", "question": "Must providers of general-purpose AI models respect copyright law and publish a summary of training content?", "relevant": ["ai_act:art:53"]}
+{"id": "gold-en-26", "lang": "en", "question": "What extra duties apply to general-purpose AI models with systemic risk?", "relevant": ["ai_act:art:55"]}
+{"id": "gold-en-27", "lang": "en", "question": "What are codes of practice for general-purpose AI?", "relevant": ["ai_act:art:56"]}
+{"id": "gold-en-28", "lang": "en", "question": "What information about a general-purpose AI model must be documented for the AI Office?", "relevant": ["ai_act:anx:XI"]}
+{"id": "gold-en-29", "lang": "en", "question": "Under what conditions can a high-risk AI system be tested in real-world conditions outside a sandbox?", "relevant": ["ai_act:art:60"]}
+{"id": "gold-en-30", "lang": "en", "question": "What support do start-ups and SMEs get under the AI Act?", "relevant": ["ai_act:art:62"]}
+{"id": "gold-en-31", "lang": "en", "question": "What is the role of the AI Office?", "relevant": ["ai_act:art:64"]}
+{"id": "gold-en-32", "lang": "en", "question": "What must a provider's post-market monitoring plan include?", "relevant": ["ai_act:art:72"]}
+{"id": "gold-en-33", "lang": "en", "question": "By when must a serious incident involving a high-risk AI system be reported?", "relevant": ["ai_act:art:73"]}
+{"id": "gold-en-34", "lang": "en", "question": "Do people have a right to an explanation when a high-risk AI system was used to decide about them?", "relevant": ["ai_act:art:86"]}
+{"id": "gold-en-35", "lang": "en", "question": "Can I complain to a market surveillance authority about an AI system?", "relevant": ["ai_act:art:85"]}
+{"id": "gold-en-36", "lang": "en", "question": "What fines can the Commission impose on providers of general-purpose AI models?", "relevant": ["ai_act:art:101"]}
+{"id": "gold-en-37", "lang": "en", "question": "Which biometric systems are classified as high-risk?", "relevant": ["ai_act:anx:III"]}
+{"id": "gold-en-38", "lang": "en", "question": "Does the Cyber Resilience Act apply to medical devices?", "relevant": ["cra:art:2"]}
+{"id": "gold-en-39", "lang": "en", "question": "How does the Cyber Resilience Act define a product with digital elements?", "relevant": ["cra:art:3"]}
+{"id": "gold-en-40", "lang": "en", "question": "Which products are considered critical products with digital elements?", "relevant": ["cra:art:8", "cra:anx:IV"]}
+{"id": "gold-en-41", "lang": "en", "question": "How does the Cyber Resilience Act interact with the AI Act for high-risk AI systems?", "relevant": ["cra:art:12"]}
+{"id": "gold-en-42", "lang": "en", "question": "Do manufacturers need to produce a software bill of materials?", "relevant": ["cra:anx:I"]}
+{"id": "gold-en-43", "lang": "en", "question": "What is the minimum support period for security updates?", "relevant": ["cra:art:13"]}
+{"id": "gold-en-44", "lang": "en", "question": "What information must accompany a product with digital elements for the user?", "relevant": ["cra:anx:II"]}
+{"id": "gold-en-45", "lang": "en", "question": "Can incidents be reported voluntarily under the Cyber Resilience Act?", "relevant": ["cra:art:15"]}
+{"id": "gold-en-46", "lang": "en", "question": "Who runs the single reporting platform for vulnerabilities?", "relevant": ["cra:art:16"]}
+{"id": "gold-en-47", "lang": "en", "question": "What obligations do distributors of products with digital elements have?", "relevant": ["cra:art:20"]}
+{"id": "gold-en-48", "lang": "en", "question": "When does a substantial modification make someone a manufacturer under the CRA?", "relevant": ["cra:art:22", "cra:art:21"]}
+{"id": "gold-en-49", "lang": "en", "question": "What obligations do open-source software stewards have?", "relevant": ["cra:art:24"]}
+{"id": "gold-en-50", "lang": "en", "question": "What must the technical documentation under the Cyber Resilience Act contain?", "relevant": ["cra:art:31", "cra:anx:VII"]}
+{"id": "gold-en-51", "lang": "en", "question": "How high are the fines for violating the CRA's essential cybersecurity requirements?", "relevant": ["cra:art:64"]}
+{"id": "gold-en-52", "lang": "en", "question": "When do the CRA's reporting obligations start to apply?", "relevant": ["cra:art:71"]}
+{"id": "gold-en-53", "lang": "en", "question": "What is the maximum GDPR fine for a data breach?", "relevant": [], "answerable": false}
+{"id": "gold-en-54", "lang": "en", "question": "How long is the notice period when quitting a job in Germany?", "relevant": [], "answerable": false}
+{"id": "gold-en-55", "lang": "en", "question": "What are the incident reporting deadlines under the NIS2 Directive?", "relevant": [], "answerable": false}
+{"id": "gold-en-56", "lang": "en", "question": "Do I need a licence to offer crypto-asset services in the EU?", "relevant": [], "answerable": false}
+{"id": "gold-en-57", "lang": "en", "question": "Which cookie banners are allowed under the ePrivacy Directive?", "relevant": [], "answerable": false}
+{"id": "gold-en-58", "lang": "en", "question": "What VAT rate applies to software sold in Germany?", "relevant": [], "answerable": false}
+{"id": "gold-en-59", "lang": "en", "question": "What content moderation duties do very large online platforms have under the Digital Services Act?", "relevant": [], "answerable": false}
+{"id": "gold-en-60", "lang": "en", "question": "Does the US export control regime restrict selling AI chips to China?", "relevant": [], "answerable": false}
+{"id": "gold-de-01", "lang": "de", "question": "Gilt die KI-Verordnung für KI-Systeme, die ausschließlich für militärische Zwecke eingesetzt werden?", "relevant": ["ai_act:art:2"]}
+{"id": "gold-de-02", "lang": "de", "question": "Ist Social Scoring durch KI verboten?", "relevant": ["ai_act:art:5"]}
+{"id": "gold-de-03", "lang": "de", "question": "Wann gilt ein KI-System als Hochrisiko-KI-System?", "relevant": ["ai_act:art:6"]}
+{"id": "gold-de-04", "lang": "de", "question": "Welche Anforderungen gelten für Trainingsdaten von Hochrisiko-KI-Systemen?", "relevant": ["ai_act:art:10"]}
+{"id": "gold-de-05", "lang": "de", "question": "Welche Pflichten haben Anbieter von Hochrisiko-KI-Systemen?", "relevant": ["ai_act:art:16"]}
+{"id": "gold-de-06", "lang": "de", "question": "Welche KI-Systeme im Bereich Beschäftigung und Personalmanagement gelten als hochriskant?", "relevant": ["ai_act:anx:III"]}
+{"id": "gold-de-07", "lang": "de", "question": "Was muss die technische Dokumentation eines Hochrisiko-KI-Systems enthalten?", "relevant": ["ai_act:anx:IV", "ai_act:art:11"]}
+{"id": "gold-de-08", "lang": "de", "question": "Welche Pflichten haben Anbieter von KI-Modellen mit allgemeinem Verwendungszweck?", "relevant": ["ai_act:art:53"]}
+{"id": "gold-de-09", "lang": "de", "question": "Was ist ein KI-Reallabor?", "relevant": ["ai_act:art:57"]}
+{"id": "gold-de-10", "lang": "de", "question": "Ab wann gelten die Verbote der KI-Verordnung?", "relevant": ["ai_act:art:113"]}
+{"id": "gold-de-11", "lang": "de", "question": "Wie werden schwerwiegende Vorfälle gemeldet?", "relevant": ["ai_act:art:73"]}
+{"id": "gold-de-12", "lang": "de", "question": "Gilt die Cyberresilienzverordnung für Medizinprodukte?", "relevant": ["cra:art:2"]}
+{"id": "gold-de-13", "lang": "de", "question": "Welche Produkte gelten als wichtige Produkte mit digitalen Elementen?", "relevant": ["cra:art:7", "cra:anx:III"]}
+{"id": "gold-de-14", "lang": "de", "question": "Wie lange muss ein Hersteller Sicherheitsupdates bereitstellen?", "relevant": ["cra:art:13"]}
+{"id": "gold-de-15", "lang": "de", "question": "Welche Pflichten haben Einführer nach der Cyberresilienzverordnung?", "relevant": ["cra:art:19"]}
+{"id": "gold-de-16", "lang": "de", "question": "Welche Konformitätsbewertungsverfahren gibt es für Produkte mit digitalen Elementen?", "relevant": ["cra:art:32", "cra:anx:VIII"]}
+{"id": "gold-de-17", "lang": "de", "question": "Welche Strafen drohen bei Verstößen gegen die Cyberresilienzverordnung?", "relevant": ["cra:art:64"]}
+{"id": "gold-de-18", "lang": "de", "question": "Was gilt für Produkte, die vor dem 11. Dezember 2027 in Verkehr gebracht wurden?", "relevant": ["cra:art:69"]}
+{"id": "gold-de-19", "lang": "de", "question": "Wie hoch ist der Mindestlohn in Deutschland?", "relevant": [], "answerable": false}
+{"id": "gold-de-20", "lang": "de", "question": "Welche Pflichten haben Arbeitgeber nach dem Arbeitszeitgesetz?", "relevant": [], "answerable": false}
