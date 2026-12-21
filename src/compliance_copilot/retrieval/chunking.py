@@ -39,6 +39,11 @@ class Chunk(BaseModel):
         """What gets indexed: the heading plus the chunk body."""
         return f"{self.heading}\n{self.text}"
 
+    @property
+    def kind(self) -> str:
+        """Provision kind taken from the id: "art", "rct" or "anx"."""
+        return self.provision_id.split(":")[1]
+
 
 def heading_for(provision: Provision) -> str:
     """Human-readable label, e.g. 'AI Act Article 5 – Prohibited AI practices'."""
