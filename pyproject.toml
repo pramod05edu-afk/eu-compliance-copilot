@@ -30,7 +30,7 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.17.7",
     "lxml-stubs>=0.5",
-    "mypy>=1.13",
+    "mypy>=2.5.0",
     "pre-commit>=4.0",
 ]
 
