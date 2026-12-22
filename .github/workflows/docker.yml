@@ -42,7 +42,7 @@ jobs:
       # Build once into the local Docker daemon so we can test it before pushing.
       # The GitHub Actions cache keeps layers (dependencies, corpus, model) between runs.
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           load: true
@@ -84,7 +84,7 @@ jobs:
       # Only main and version tags publish an image. Layers come from the cache, so this is quick.
       - name: Push image
         if: github.event_name == 'push'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
