@@ -1,7 +1,9 @@
 """Application settings, read from environment variables (12-factor style)."""
 
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +14,23 @@ class Settings(BaseSettings):
 
     app_env: str = "local"
     log_level: str = "INFO"
+
+    # Data and retrieval
+    data_dir: Path = Path("data")
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    warmup: bool = False  # build indexes at startup instead of on the first request
+
+    # LLM: any OpenAI-compatible chat completions API. Default: Groq free tier.
+    llm_api_key: SecretStr | None = None
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_model: str = "openai/gpt-oss-20b"
+    llm_reasoning_effort: str | None = "low"  # gpt-oss only; set empty for other models
+    llm_timeout_seconds: float = 30.0
+
+    # Abuse and cost protection for the public URL
+    max_question_chars: int = 500
+    rate_limit_per_minute: int = 5  # per client IP
+    daily_request_cap: int = 200  # all clients together; protects the free LLM quota
 
 
 @lru_cache
