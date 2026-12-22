@@ -9,7 +9,7 @@ and it is deployed on Azure Container Apps.
 
 > Research demo, not legal advice.
 
-> Status: **Step 3, golden set + eval gate.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **Step 4a, grounded answers with checked citations.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -25,14 +25,19 @@ uv run copilot-retrieval search "Welche KI-Praktiken sind verboten?" --lang de
 uv run copilot-eval report         # all methods on the 80-question golden set, plus misses
 uv run copilot-eval gate           # what CI runs: fails if quality drops below the baseline
 uv run pytest                # run the test suite
-uv run uvicorn compliance_copilot.api.main:app --reload   # http://127.0.0.1:8000/health
+
+# Answers need a free Groq API key: copy .env.example to .env and set LLM_API_KEY
+uv run copilot-ask "Which AI practices are prohibited?"
+uv run uvicorn compliance_copilot.api.main:app --reload   # UI at http://127.0.0.1:8000
 ```
 
 ## Project layout
 
 ```
 src/compliance_copilot/   application code (src layout)
-  api/                    FastAPI service
+  api/                    FastAPI service: /ask, /health, one HTML page, rate limiting
+  answer/                 grounded prompt, citation check, refusals
+  llm/                    one small client for any OpenAI-compatible API (Groq by default)
   ingest/                 download, parse and manifest for the regulations
   retrieval/              chunking, BM25, dense (local embeddings) and hybrid search
   evaluation/             labelled questions and retrieval metrics
@@ -72,6 +77,18 @@ Every pull request runs the **eval gate**: CI fails if hybrid Recall@5 or MRR dr
 0.02 against [`data/eval/baseline.json`](data/eval/baseline.json).
 See [ADR 0003](docs/adr/0003-local-embeddings-and-hybrid-retrieval.md) and
 [ADR 0004](docs/adr/0004-golden-set-and-eval-gate.md).
+
+## How an answer is made
+
+1. **Retrieve:** hybrid search in the question's language (detected automatically).
+2. **Select context:** the top 6 provisions, at most 2 chunks each, about 1,500 tokens.
+3. **Generate:** the LLM must return JSON `{answerable, answer, citations}`. With a strict schema, the
+   allowed citations are an `enum` of the provision ids we sent, so the model cannot invent one.
+4. **Check:** citations that weren't retrieved are dropped. With no valid citation, or if the
+   model says the context doesn't cover the question, the API **refuses** instead of guessing.
+
+For 65 of the 70 answerable golden questions (93%), the context sent to the model contains a correct provision.
+See [ADR 0005](docs/adr/0005-grounded-answers-and-llm-provider.md).
 
 ## Development workflow
 

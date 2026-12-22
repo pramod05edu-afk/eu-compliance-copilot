@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU Compliance Copilot</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; line-height: 1.5; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  .sub { color: #57606a; margin-top: 0; }
+  form { display: flex; gap: .5rem; margin: 1.2rem 0; }
+  input { flex: 1; padding: .6rem; font-size: 1rem; border: 1px solid #8c959f; border-radius: 6px; }
+  button { padding: .6rem 1rem; font-size: 1rem; border: 0; border-radius: 6px; background: #0b57d0; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #out { white-space: pre-wrap; }
+  .cites a { display: block; margin: .2rem 0; }
+  .refused { color: #9a6700; }
+  .muted { color: #57606a; font-size: .85rem; }
+  .examples button { background: #eef1f4; color: #1b1f24; font-size: .85rem; margin: .2rem .2rem 0 0; padding: .3rem .6rem; }
+</style>
+</head>
+<body>
+<h1>EU Compliance Copilot</h1>
+<p class="sub">Ask about the EU AI Act or the Cyber Resilience Act, in English or German. Every answer cites the articles it uses. Research demo, not legal advice.</p>
+<form id="f">
+  <input id="q" maxlength="500" placeholder="e.g. Which AI practices are prohibited?" required>
+  <button id="b" type="submit">Ask</button>
+</form>
+<div class="examples">
+  <button type="button">Which AI practices are prohibited?</button>
+  <button type="button">Wie lange muss ein Hersteller Sicherheitsupdates bereitstellen?</button>
+  <button type="button">Must people be told they are interacting with an AI system?</button>
+</div>
+<div id="out"></div>
+<div id="cites" class="cites"></div>
+<p id="meta" class="muted"></p>
+<script>
+  const f = document.getElementById("f"), q = document.getElementById("q"), b = document.getElementById("b");
+  const out = document.getElementById("out"), cites = document.getElementById("cites"), meta = document.getElementById("meta");
+  document.querySelectorAll(".examples button").forEach(el => el.addEventListener("click", () => { q.value = el.textContent; f.requestSubmit(); }));
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    b.disabled = true; out.textContent = "Thinking…"; out.className = ""; cites.replaceChildren(); meta.textContent = "";
+    try {
+      const r = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q.value }) });
+      const data = await r.json();
+      if (!r.ok) { out.textContent = "Error " + r.status + ": " + (typeof data.detail === "string" ? data.detail : "invalid question"); return; }
+      out.textContent = data.answer;
+      if (data.refused) out.className = "refused";
+      for (const c of data.citations) {
+        const a = document.createElement("a");
+        a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "📄 " + c.label;
+        cites.appendChild(a);
+      }
+      meta.textContent = data.model + " · " + data.latency_ms + " ms · language " + data.lang;
+    } catch (err) {
+      out.textContent = "Network error, please retry.";
+    } finally { b.disabled = false; }
+  });
+</script>
+</body>
+</html>

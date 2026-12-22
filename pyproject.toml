@@ -22,6 +22,7 @@ dependencies = [
 copilot-ingest = "compliance_copilot.ingest.cli:main"
 copilot-retrieval = "compliance_copilot.retrieval.cli:main"
 copilot-eval = "compliance_copilot.evaluation.cli:main"
+copilot-ask = "compliance_copilot.answer.cli:main"
 
 [dependency-groups]
 dev = [
