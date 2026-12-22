@@ -9,7 +9,7 @@ and it is deployed on Azure Container Apps.
 
 > Research demo, not legal advice.
 
-> Status: **Step 4a, grounded answers with checked citations.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **Step 4b, Docker image published to GHCR.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -30,6 +30,19 @@ uv run pytest                # run the test suite
 uv run copilot-ask "Which AI practices are prohibited?"
 uv run uvicorn compliance_copilot.api.main:app --reload   # UI at http://127.0.0.1:8000
 ```
+
+### Docker
+
+```bash
+docker build -t compliance-copilot .                         # ~3 min the first time
+docker run --rm -p 8000:8000 --env-file .env compliance-copilot
+# or the image CI publishes on every merge to main:
+docker run --rm -p 8000:8000 --env-file .env ghcr.io/pramod05edu-afk/eu-compliance-copilot:main
+```
+
+The image contains the verified corpus, the embedding model and the index. It runs as a non-root user,
+needs no network except for the LLM API, is healthy in about 10 s, and uses about 650 MB of RAM.
+See [ADR 0006](docs/adr/0006-container-image.md).
 
 ## Project layout
 
