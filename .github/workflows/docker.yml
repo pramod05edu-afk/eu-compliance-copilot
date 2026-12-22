@@ -30,7 +30,7 @@ jobs:
       # Tags: sha-<short sha> always; "main" on main; "0.1.0" and "0.1" on tag v0.1.0.
       - name: Image tags and labels
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
           tags: |
