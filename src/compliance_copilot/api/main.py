@@ -17,21 +17,29 @@ from compliance_copilot.answer.service import AnswerService
 from compliance_copilot.api.ratelimit import RateLimiter, client_key
 from compliance_copilot.config import get_settings
 from compliance_copilot.llm.client import LLMError, OpenAICompatibleClient
+from compliance_copilot.retrieval.base import Retriever
 from compliance_copilot.retrieval.pipeline import build_retrievers, make_embedder
 
 logger = logging.getLogger("compliance_copilot")
 
 
 @lru_cache
+def get_retrievers() -> dict[str, Retriever]:
+    """Load the corpus, the embedding model and the indexes once per process (the slow part)."""
+    settings = get_settings()
+    embedder = make_embedder(settings.embedding_model)
+    return {
+        lang: build_retrievers(settings.data_dir, lang, embedder)["hybrid"] for lang in ("en", "de")
+    }
+
+
+@lru_cache
 def get_service() -> AnswerService:
-    """Build retrieval indexes and the LLM client once per process."""
+    """Retrievers plus the LLM client. Needs LLM_API_KEY."""
     settings = get_settings()
     if settings.llm_api_key is None:
         raise HTTPException(503, "LLM is not configured (set LLM_API_KEY)")
-    embedder = make_embedder(settings.embedding_model)
-    retrievers = {
-        lang: build_retrievers(settings.data_dir, lang, embedder)["hybrid"] for lang in ("en", "de")
-    }
+    retrievers = get_retrievers()
     llm = OpenAICompatibleClient(
         api_key=settings.llm_api_key.get_secret_value(),
         model=settings.llm_model,
@@ -54,7 +62,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         level=get_settings().log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
     if get_settings().warmup:  # pragma: no cover - exercised in the container, not in tests
-        get_service()
+        get_retrievers()  # no LLM key needed, so a misconfigured key can't crash startup
     yield
 
 
@@ -87,6 +95,13 @@ class AskRequest(BaseModel):
 def health() -> HealthResponse:
     """Liveness probe used by the hosting platform and by CI smoke tests."""
     return HealthResponse(status="ok", version=__version__, environment=get_settings().app_env)
+
+
+@app.get("/ready", response_model=HealthResponse)
+def ready() -> HealthResponse:
+    """Readiness probe: 200 once the indexes are loaded (the first call loads them)."""
+    get_retrievers()
+    return HealthResponse(status="ready", version=__version__, environment=get_settings().app_env)
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)

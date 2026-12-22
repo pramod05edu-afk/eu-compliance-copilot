@@ -8,7 +8,7 @@ from pydantic import SecretStr
 
 from compliance_copilot.answer.service import AnswerService
 from compliance_copilot.api import main
-from compliance_copilot.api.main import app, get_rate_limiter, get_service
+from compliance_copilot.api.main import app, get_rate_limiter, get_retrievers, get_service
 from compliance_copilot.api.ratelimit import RateLimiter
 from compliance_copilot.config import Settings
 from compliance_copilot.ingest.models import Kind, Provision
@@ -116,13 +116,16 @@ def test_service_is_built_from_settings(monkeypatch: pytest.MonkeyPatch, tmp_pat
             write_jsonl([provision], processed / f"{regulation}_{lang}.jsonl")
     settings = Settings(llm_api_key=SecretStr("k"), data_dir=tmp_path, embedding_model="hashing")
     get_service.cache_clear()
+    get_retrievers.cache_clear()
     get_rate_limiter.cache_clear()
     monkeypatch.setattr(main, "get_settings", lambda: settings)
+    assert TestClient(app).get("/ready").json()["status"] == "ready"
     service = get_service()
     assert set(service.retrievers) == {"en", "de"}
     assert service.llm.model == settings.llm_model
     assert get_rate_limiter().per_minute == settings.rate_limit_per_minute
     get_service.cache_clear()
+    get_retrievers.cache_clear()
     get_rate_limiter.cache_clear()
 
 
