@@ -76,14 +76,14 @@ jobs:
 
       # The model (~220 MB) is downloaded once and then restored from the cache.
       - name: Cache embedding model
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /home/runner/.cache/fastembed
           key: fastembed-paraphrase-multilingual-MiniLM-L12-v2
 
       # The index file name is a hash of model + chunk texts, so a stale cache is never used.
       - name: Cache embedding index
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/index
           key: index-${{ hashFiles('data/manifest.json', 'src/compliance_copilot/retrieval/**') }}
