@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       # Tags: sha-<short sha> always; "main" on main; "0.1.0" and "0.1" on tag v0.1.0.
       - name: Image tags and labels
