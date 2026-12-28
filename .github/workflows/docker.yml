@@ -5,10 +5,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  workflow_dispatch: # "Run workflow" on main = build, publish and redeploy by hand
 
 concurrency:
   group: docker-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a PR cancels the old run; on main runs queue, so a deploy is never cut off.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -22,6 +24,8 @@ jobs:
     name: docker-build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@v7
 
@@ -39,8 +43,17 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
+      # Same cache as the eval-gate job: the corpus vectors go into the image, so the build
+      # only calls the embedding API when the corpus or the embedding model changed.
+      - name: Restore embedding index
+        uses: actions/cache/restore@v6
+        with:
+          path: data/index
+          key: index-${{ hashFiles('data/manifest.json', 'src/compliance_copilot/retrieval/**') }}
+          restore-keys: index-
+
       # Build once into the local Docker daemon so we can test it before pushing.
-      # The GitHub Actions cache keeps layers (dependencies, corpus, model) between runs.
+      # The GitHub Actions cache keeps layers (dependencies, corpus, index) between runs.
       - name: Build image
         uses: docker/build-push-action@v7
         with:
@@ -48,13 +61,16 @@ jobs:
           load: true
           tags: compliance-copilot:ci
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_SHA=${{ github.sha }}
+          secrets: embedding_api_key=${{ secrets.EMBEDDING_API_KEY }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Smoke test with the network switched off: proves the image is self-contained.
-      - name: Smoke test (no network, no LLM key)
+      # Smoke test with the network switched off and a 512 MB memory limit, like the free
+      # host: proves the image is self-contained and fits.
+      - name: Smoke test (no network, no keys, 512 MB)
         run: |
-          docker run -d --name smoke --network none compliance-copilot:ci
+          docker run -d --name smoke --network none --memory 512m --memory-swap 512m compliance-copilot:ci
           for i in $(seq 1 60); do
             if docker exec smoke python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"; then
               echo "ready after ${i}s"; break
@@ -70,24 +86,66 @@ jobs:
               print(e.code)")
           test "$code" = "503"   # no key configured -> clear 503, not a crash
           test "$(docker exec smoke id -u)" = "10001"   # runs as non-root
+          docker stats --no-stream smoke
           docker logs smoke | tail -20
           docker rm -f smoke
 
       - name: Log in to GHCR
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Only main and version tags publish an image. Layers come from the cache, so this is quick.
+      # Only main (push or manual run) and version tags publish an image. Layers come from the cache, so this is quick.
       - name: Push image
-        if: github.event_name == 'push'
+        id: push
+        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@v7
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_SHA=${{ github.sha }}
+          secrets: embedding_api_key=${{ secrets.EMBEDDING_API_KEY }}
           cache-from: type=gha
+
+  # Continuous deployment: every push to main that passed the checks above goes live.
+  # Render pulls the exact image digest we just tested; nothing is rebuilt from source there.
+  deploy:
+    name: deploy
+    needs: docker
+    # Skipped until the Render service exists and RENDER_URL is set (see the step 4c guide).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RENDER_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never stop a deploy halfway
+    environment:
+      name: production
+      url: ${{ vars.RENDER_URL }}
+    env:
+      RENDER_URL: ${{ vars.RENDER_URL }} # repository variable, e.g. https://your-app.onrender.com
+    steps:
+      - uses: actions/checkout@v7
+
+      # The deploy hook URL contains a key, so it is a secret. imgURL pins the digest.
+      - name: Tell Render to deploy the tested image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: |
+          test -n "$HOOK" || { echo "Add the RENDER_DEPLOY_HOOK secret"; exit 1; }
+          test -n "$RENDER_URL" || { echo "Add the RENDER_URL repository variable"; exit 1; }
+          image=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE'] + '@' + os.environ['DIGEST'], safe=''))")
+          echo "Deploying ${IMAGE}@${DIGEST}"
+          curl --fail --silent --show-error --output /dev/null -X POST "${HOOK}&imgURL=${image}"
+
+      # Waits until /health shows this commit, then asks one real question.
+      - name: Post-deploy smoke test
+        run: python3 deploy/smoke_test.py "$RENDER_URL" "$GITHUB_SHA"
