@@ -2,10 +2,10 @@
   "k": 5,
   "method": "hybrid",
   "metrics": {
-    "mrr": 0.7735,
-    "recall_all": 0.8929,
-    "recall_de": 0.8056,
-    "recall_en": 0.9231
+    "mrr": 0.8417,
+    "recall_all": 0.9786,
+    "recall_de": 1.0,
+    "recall_en": 0.9712
   },
   "questions": "data/eval/golden.jsonl",
   "tolerance": {
