@@ -276,7 +276,6 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
-    { name = "fastembed" },
     { name = "httpx" },
     { name = "lxml" },
     { name = "numpy" },
@@ -284,6 +283,11 @@ dependencies = [
     { name = "rank-bm25" },
     { name = "snowballstemmer" },
     { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.optional-dependencies]
+local = [
+    { name = "fastembed" },
 ]
 
 [package.dev-dependencies]
@@ -299,7 +303,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.168.3" },
-    { name = "fastembed", specifier = ">=0.5" },
+    { name = "fastembed", marker = "extra == 'local'", specifier = ">=0.5" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "lxml", specifier = ">=5.3" },
     { name = "numpy", specifier = ">=2.0" },
@@ -308,6 +312,7 @@ requires-dist = [
     { name = "snowballstemmer", specifier = ">=2.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
 ]
+provides-extras = ["local"]
 
 [package.metadata.requires-dev]
 dev = [

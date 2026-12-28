@@ -43,6 +43,9 @@ def _run(
     data_dir: Path, questions: list[Question], embedder: Embedder, methods: list[str], k: int
 ) -> dict[str, MethodResult]:
     langs = sorted({q.lang for q in questions})
+    prefetch = getattr(embedder, "prefetch_queries", None)
+    if prefetch is not None:  # API embedders: all queries in a few batch calls, not 80 single ones
+        prefetch([q.question for q in questions])
     retrievers = {lang: build_retrievers(data_dir, lang, embedder) for lang in langs}
     return evaluate(retrievers, questions, methods, k)
 

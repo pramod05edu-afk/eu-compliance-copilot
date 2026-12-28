@@ -14,10 +14,12 @@ class Settings(BaseSettings):
 
     app_env: str = "local"
     log_level: str = "INFO"
+    git_sha: str = "dev"  # set at image build time; lets a deploy check which commit is live
 
     # Data and retrieval
     data_dir: Path = Path("data")
-    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = "jina-embeddings-v3"  # or gemini-embedding-001, or a local model
+    embedding_api_key: SecretStr | None = None  # free Jina key (jina.ai/api-key)
     warmup: bool = False  # build indexes at startup instead of on the first request
 
     # LLM: any OpenAI-compatible chat completions API. Default: Groq free tier.
