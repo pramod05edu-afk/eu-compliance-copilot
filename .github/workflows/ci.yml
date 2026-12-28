@@ -56,7 +56,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+      # Free Jina AI key, stored as a repository secret (and as a Dependabot secret, so
+      # Dependabot PRs can run the gate too). Only needed when the index cache misses.
+      EMBEDDING_API_KEY: ${{ secrets.EMBEDDING_API_KEY }}
     steps:
       - uses: actions/checkout@v7
 
@@ -74,14 +76,8 @@ jobs:
           uv run copilot-ingest parse
           uv run copilot-ingest verify
 
-      # The model (~220 MB) is downloaded once and then restored from the cache.
-      - name: Cache embedding model
-        uses: actions/cache@v6
-        with:
-          path: /home/runner/.cache/fastembed
-          key: fastembed-paraphrase-multilingual-MiniLM-L12-v2
-
-      # The index file name is a hash of model + chunk texts, so a stale cache is never used.
+      # Corpus vectors from the embedding API, cached between runs. The file name is a hash of
+      # model + chunk texts, so a stale cache is never used; a miss re-embeds the corpus.
       - name: Cache embedding index
         uses: actions/cache@v6
         with:

@@ -7,7 +7,6 @@
 !.env.example
 data/raw
 data/processed
-data/index
 **/__pycache__
 .pytest_cache
 .mypy_cache

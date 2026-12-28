@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from compliance_copilot.config import get_settings
 from compliance_copilot.ingest.parse import read_jsonl
 from compliance_copilot.ingest.sources import REGULATIONS
 from compliance_copilot.retrieval.base import Retriever
@@ -12,7 +13,9 @@ from compliance_copilot.retrieval.embeddings import (
     DEFAULT_MODEL,
     Embedder,
     FastEmbedEmbedder,
+    GeminiEmbedder,
     HashingEmbedder,
+    JinaEmbedder,
 )
 from compliance_copilot.retrieval.hybrid import HybridRetriever
 
@@ -43,5 +46,14 @@ def build_retrievers(data_dir: Path, lang: str, embedder: Embedder) -> dict[str,
 
 
 def make_embedder(name: str) -> Embedder:
-    """``"hashing"`` gives the fast test embedder; anything else is a fastembed model."""
-    return HashingEmbedder() if name == "hashing" else FastEmbedEmbedder(name)
+    """``"hashing"``: fast test embedder. ``"jina-..."`` / ``"gemini-..."``: an embedding
+    API (key from EMBEDDING_API_KEY). Anything else: a local fastembed model."""
+    if name == "hashing":
+        return HashingEmbedder()
+    secret = get_settings().embedding_api_key
+    key = secret.get_secret_value() if secret else None
+    if name.startswith("jina-"):
+        return JinaEmbedder(name, key)
+    if name.startswith("gemini-"):
+        return GeminiEmbedder(name, key)
+    return FastEmbedEmbedder(name)

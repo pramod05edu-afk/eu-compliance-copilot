@@ -2,13 +2,16 @@
 
 import hashlib
 import json
+import logging
 from pathlib import Path
 
 import numpy as np
 
 from compliance_copilot.retrieval.base import Hit
 from compliance_copilot.retrieval.chunking import Chunk
-from compliance_copilot.retrieval.embeddings import Embedder, Matrix
+from compliance_copilot.retrieval.embeddings import Embedder, EmbeddingError, Matrix
+
+logger = logging.getLogger(__name__)
 
 
 def fingerprint(chunks: list[Chunk], model: str) -> str:
@@ -54,7 +57,12 @@ class DenseRetriever:
         self.matrix = load_or_build_matrix(chunks, embedder, cache_dir)
 
     def search(self, query: str, k: int = 10) -> list[Hit]:
-        query_vector = self.embedder.embed([query])[0]
+        try:
+            query_vector = self.embedder.embed_query(query)
+        except EmbeddingError as err:
+            # Degrade instead of failing the request: hybrid search then uses BM25 alone.
+            logger.warning("dense search skipped: %s", err)
+            return []
         scores = self.matrix @ query_vector
         best = np.argsort(-scores)[:k]
         return [Hit(self.chunks[i], float(scores[i])) for i in best]
