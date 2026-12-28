@@ -74,6 +74,7 @@ class HealthResponse(BaseModel):
 
     status: str
     version: str
+    git_sha: str
     environment: str
 
 
@@ -91,17 +92,24 @@ class AskRequest(BaseModel):
         return value
 
 
+def _health(status: str) -> HealthResponse:
+    settings = get_settings()
+    return HealthResponse(
+        status=status, version=__version__, git_sha=settings.git_sha, environment=settings.app_env
+    )
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Liveness probe used by the hosting platform and by CI smoke tests."""
-    return HealthResponse(status="ok", version=__version__, environment=get_settings().app_env)
+    return _health("ok")
 
 
 @app.get("/ready", response_model=HealthResponse)
 def ready() -> HealthResponse:
     """Readiness probe: 200 once the indexes are loaded (the first call loads them)."""
     get_retrievers()
-    return HealthResponse(status="ready", version=__version__, environment=get_settings().app_env)
+    return _health("ready")
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
