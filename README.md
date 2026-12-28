@@ -5,11 +5,13 @@
 A bilingual (German / English) assistant that answers questions about EU product
 regulations (EU AI Act and Cyber Resilience Act) with exact article citations.
 Its quality is measured by an evaluation suite that runs on every pull request,
-and it is deployed on Azure Container Apps.
+and every merge to `main` is deployed automatically and smoke-tested.
+
+**Live demo:** _RENDER_URL_ (free plan: the first request after 15 idle minutes takes about a minute)
 
 > Research demo, not legal advice.
 
-> Status: **Step 4b, Docker image published to GHCR.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **Step 4c, continuous deployment to Render.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -26,7 +28,8 @@ uv run copilot-eval report         # all methods on the 80-question golden set, 
 uv run copilot-eval gate           # what CI runs: fails if quality drops below the baseline
 uv run pytest                # run the test suite
 
-# Answers need a free Groq API key: copy .env.example to .env and set LLM_API_KEY
+# Keys (both free, no card): copy .env.example to .env and set
+#   EMBEDDING_API_KEY (Jina AI, jina.ai/api-key) and LLM_API_KEY (Groq, console.groq.com)
 uv run copilot-ask "Which AI practices are prohibited?"
 uv run uvicorn compliance_copilot.api.main:app --reload   # UI at http://127.0.0.1:8000
 ```
@@ -34,15 +37,29 @@ uv run uvicorn compliance_copilot.api.main:app --reload   # UI at http://127.0.0
 ### Docker
 
 ```bash
-docker build -t compliance-copilot .                         # ~3 min the first time
+docker build --secret id=embedding_api_key,env=EMBEDDING_API_KEY -t compliance-copilot .
 docker run --rm -p 8000:8000 --env-file .env compliance-copilot
 # or the image CI publishes on every merge to main:
 docker run --rm -p 8000:8000 --env-file .env ghcr.io/pramod05edu-afk/eu-compliance-copilot:main
 ```
 
-The image contains the verified corpus, the embedding model and the index. It runs as a non-root user,
-needs no network except for the LLM API, is healthy in about 10 s, and uses about 650 MB of RAM.
-See [ADR 0006](docs/adr/0006-container-image.md).
+The image contains the verified corpus and the dense index (no local model). It runs as a non-root
+user, calls only the LLM and embedding APIs, is 385 MB, and uses about 85 MB of RAM.
+See [ADR 0006](docs/adr/0006-container-image.md) and [ADR 0007](docs/adr/0007-hosting-and-api-embeddings.md).
+
+## Deployment
+
+```
+PR ──> quality-checks, eval-gate, docker-build (512 MB smoke test)   all required
+merge to main ──> image pushed to GHCR ──> Render deploy hook (pinned digest)
+              ──> wait until /health shows the new commit ──> smoke test: /ready, 422, one real answer
+```
+
+- Host: Render free web service (no card). Secrets live in Render and GitHub, never in the repo.
+- Every deploy is verified: the job fails if the new commit isn't live within 15 minutes or the
+  live service can't answer "Which AI practices are prohibited?" with a citation of AI Act Art. 5.
+- Rollback: revert the PR; the merge deploys the previous code. Or redeploy an older image from Render.
+- Questions are embedded with Jina AI's embedding API and answered by Groq, both on free tiers.
 
 ## Project layout
 
@@ -52,12 +69,13 @@ src/compliance_copilot/   application code (src layout)
   answer/                 grounded prompt, citation check, refusals
   llm/                    one small client for any OpenAI-compatible API (Groq by default)
   ingest/                 download, parse and manifest for the regulations
-  retrieval/              chunking, BM25, dense (local embeddings) and hybrid search
+  retrieval/              chunking, BM25, dense (API or local embeddings) and hybrid search
   evaluation/             labelled questions and retrieval metrics
 data/eval/dev.jsonl       26 dev questions for tuning (EN + DE)
 data/eval/golden.jsonl    80 held-out golden questions (60 EN, 20 DE, 10 unanswerable)
 data/eval/baseline.json   metrics the CI eval gate compares against
 data/manifest.json        source URLs, SHA-256 hashes and counts of the corpus
+deploy/smoke_test.py      post-deploy smoke test (standard library only)
 tests/                    pytest tests
 docs/                     roadmap, step guides, architecture decision records
 .github/                  CI workflow, PR and issue templates, Dependabot

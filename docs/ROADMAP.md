@@ -2,10 +2,10 @@
 
 A bilingual (German / English) assistant that answers questions about the **EU AI Act**
 and the **Cyber Resilience Act** with exact article citations. An evaluation suite
-checks its quality on every pull request, and it runs on **Azure**.
+checks its quality on every pull request, and every merge is deployed (Render free tier; Azure was the plan, see ADR 0007).
 
 - **Effort:** about 78 hours over 7 weeks (14 Dec 2026 to 31 Jan 2027), finished before the February exams.
-- **Running cost:** €0 target, no credit card (Azure for Students + free tiers).
+- **Running cost:** €0 target, no credit card (free tiers only).
 - **Apply from:** Step 4 (`v0.1.0`, mid-January), when a public URL answers with citations.
 
 **What it proves to an employer:** you can ship an LLM system that is tested, measured,
@@ -25,7 +25,7 @@ Each tool is in because a job ad asks for it or because the system can't run wit
 | LLM | Groq or Gemini behind one client class, Pydantic structured output | Provider abstraction is a common interview topic |
 | Agent | LangGraph (small graph), MCP Python SDK | Agents and MCP gap |
 | Serving | FastAPI + one simple HTML page, Docker | Already on CV, now used properly |
-| Cloud | Azure Container Apps (Azure for Students), keyless deploy via GitHub OIDC | Azure is the cloud German ads name most |
+| Cloud | Render free web service, deployed from GHCR by CI (changed from Azure Container Apps in Step 4c, ADR 0007: Azure for Students couldn't verify SRH) | Same image would run on Azure; only the deploy step changes |
 | Monitoring | Structured JSON logs, Langfuse (Hobby plan) | Observability gap |
 
 **Waiting for later projects:** Databricks, PySpark, Power BI, n8n, GitLab CI, OpenCV/Kalman
@@ -68,7 +68,7 @@ Every step has a guide in `docs/steps/` with concepts, trade-offs and interview 
 | 1 | **Ingestion:** download AI Act and CRA (DE + EN) from EUR-Lex, split by Article and Recital, data manifest with SHA-256 hashes | 10 | Every article exists in both languages with the same ID; a test checks the counts |
 | 2 | **Retrieval:** BM25 baseline, then dense embeddings, then hybrid with reciprocal-rank fusion | 10 | One command prints Recall@5 for BM25, dense and hybrid side by side |
 | 3 | **Golden set + eval gate:** 80 questions (60 EN, 20 DE; 10 unanswerable), labelled by article ID; CI fails if Recall@5 drops | 12 | A PR that breaks retrieval turns CI red |
-| 4 | **Answers + first deploy:** grounded prompt, Pydantic output with citations, citation check, refusals; **rate limiting + input length caps**; Docker image to GHCR; **keyless deploy (GitHub OIDC → Azure)** to Container Apps on tag `v0.1.0`; **post-deploy smoke test**; scale-to-zero and log-cost cap | 17 | A public URL answers a question with a correct article citation, and the deploy job's smoke test is green |
+| 4 | **Answers + first deploy:** grounded prompt, Pydantic output with citations, citation check, refusals; **rate limiting + input length caps**; Docker image to GHCR; **continuous deploy to Render** (pinned image digest), tag `v0.1.0`; **post-deploy smoke test**; free plan sleeps when idle | 17 | A public URL answers a question with a correct article citation, and the deploy job's smoke test is green |
 | 5 | **Agent + MCP:** LangGraph route, retrieve, answer, verify, retry once; MCP server with `search_articles` and `get_article` | 10 | Claude Desktop or MCP Inspector calls your tools and gets articles back |
 | 6 | **Quality and monitoring:** LLM-as-judge for faithfulness on 30 answers you also label (Cohen's κ); prompt-injection tests; Langfuse traces with cost and latency per request | 8 | README shows judge agreement, and a Langfuse screenshot shows a full trace |
 | 7 | **Release:** v1.0.0, CHANGELOG, README results table, architecture picture, 2-minute demo video, CV and LinkedIn update | 6 | CV line and demo video are live |
@@ -94,11 +94,11 @@ gets busy, steps 5 and 6 slide to the break after exams; `v0.1.0` is already eno
 | Need | Free option | Limit to design around |
 |------|-------------|------------------------|
 | CI/CD, registry | GitHub Actions + GHCR (public repo) | None that matter here |
-| Hosting | Azure Container Apps on Azure for Students ($100, 12 months, no card) | Free grant 180k vCPU-s, 360k GiB-s, 2M requests per month; min replicas = 0 |
+| Hosting | Render free web service (no card) | 512 MB RAM, 0.1 CPU, sleeps after 15 min idle (~1 min cold start) |
 | Logs | Log Analytics (default with Container Apps) | Billed per GB: set a daily cap or disable it, and use Langfuse instead |
-| Fallback hosting | Render free web service | 512 MB, sleeps when idle; check current limits first |
+| Later option | Azure Container Apps, if SRH gets registered for Azure for Students | Same image; add a GitHub OIDC deploy step |
 | LLM | Groq or Gemini free tier | Rate limits: cache answers, rate-limit the public endpoint, run the judge by hand |
-| Embeddings | Gemini embedding API; small local model for tests | Embed corpus once at build time |
+| Embeddings | Jina AI embedding API (since Step 4c); local MiniLM as an option | Corpus embedded once (CI cache), one call per question; BM25 fallback |
 | Tracing | Langfuse Hobby plan | Monthly event quota |
 
 ## Risks
