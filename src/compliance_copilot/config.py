@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-20b"
     llm_reasoning_effort: str | None = "low"  # gpt-oss only; set empty for other models
     llm_timeout_seconds: float = 30.0
+    answer_mode: str = "agent"  # "agent" (Step 5, retries with a rewritten query) or "pipeline"
 
     # Abuse and cost protection for the public URL
     max_question_chars: int = 500

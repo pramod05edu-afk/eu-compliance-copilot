@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from compliance_copilot.agent.graph import CopilotAgent
 from compliance_copilot.answer.service import AnswerService
 from compliance_copilot.api import main
 from compliance_copilot.api.main import app, get_rate_limiter, get_retrievers, get_service
@@ -120,10 +121,14 @@ def test_service_is_built_from_settings(monkeypatch: pytest.MonkeyPatch, tmp_pat
     get_rate_limiter.cache_clear()
     monkeypatch.setattr(main, "get_settings", lambda: settings)
     assert TestClient(app).get("/ready").json()["status"] == "ready"
-    service = get_service()
-    assert set(service.retrievers) == {"en", "de"}
-    assert service.llm.model == settings.llm_model
+    agent = get_service()
+    assert isinstance(agent, CopilotAgent)  # the agent is the default answer mode
+    assert set(agent.service.retrievers) == {"en", "de"}
+    assert agent.service.llm.model == settings.llm_model
     assert get_rate_limiter().per_minute == settings.rate_limit_per_minute
+    get_service.cache_clear()
+    settings.answer_mode = "pipeline"
+    assert isinstance(get_service(), AnswerService)
     get_service.cache_clear()
     get_retrievers.cache_clear()
     get_rate_limiter.cache_clear()
