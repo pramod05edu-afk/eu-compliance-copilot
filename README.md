@@ -11,7 +11,7 @@ and every merge to `main` is deployed automatically and smoke-tested.
 
 > Research demo, not legal advice.
 
-> Status: **v0.1.0 deployed** (Steps 0-4 done). Next: Step 5, agent + MCP server. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **v0.1.0 deployed** (Steps 0-4 done). **Step 5a, the agent,** is in; next is Step 5b, the MCP server. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -66,6 +66,7 @@ merge to main ──> image pushed to GHCR ──> Render deploy hook (pinned di
 ```
 src/compliance_copilot/   application code (src layout)
   api/                    FastAPI service: /ask, /health, one HTML page, rate limiting
+  agent/                  LangGraph agent: route, retrieve, answer, verify, rewrite + retry
   answer/                 grounded prompt, citation check, refusals
   llm/                    one small client for any OpenAI-compatible API (Groq by default)
   ingest/                 download, parse and manifest for the regulations
@@ -99,17 +100,45 @@ copilot cites, rather than chunks.
 | Method | Recall@5 EN (n=52) | Recall@5 DE (n=18) | Recall@5 all | MRR@10 |
 |---|---|---|---|---|
 | BM25 | 0.808 | 0.806 | 0.807 | 0.624 |
-| Dense (multilingual MiniLM, CPU) | 0.721 | 0.639 | 0.700 | 0.480 |
-| RRF (BM25 + dense) | 0.865 | 0.722 | 0.829 | 0.646 |
-| **Hybrid (RRF + recital weight 0.5)** | **0.923** | **0.806** | **0.893** | **0.773** |
+| Dense, Jina v3 API (since Step 4c) | 0.875 | 0.944 | 0.893 | 0.668 |
+| RRF (BM25 + dense) | 0.923 | 0.889 | 0.914 | 0.701 |
+| **Hybrid (RRF + recital weight 0.5)** | **0.971** | **1.000** | **0.979** | **0.842** |
+| *Hybrid with local MiniLM (Steps 2-4b)* | *0.923* | *0.806* | *0.893* | *0.773* |
 
 The recital weight was tuned on the 26-question dev set and checked once on the golden set.
+Moving dense retrieval from the local MiniLM model to the Jina API (ADR 0007) raised hybrid
+Recall@5 from 0.893 to 0.979; German improved most. With only 18 German questions, treat 1.000
+as "very good", not "perfect".
 Every pull request runs the **eval gate**: CI fails if hybrid Recall@5 or MRR drops by more than
 0.02 against [`data/eval/baseline.json`](data/eval/baseline.json).
 See [ADR 0003](docs/adr/0003-local-embeddings-and-hybrid-retrieval.md) and
 [ADR 0004](docs/adr/0004-golden-set-and-eval-gate.md).
 
 ## How an answer is made
+
+Since Step 5 an **agent** (a small [LangGraph](https://langchain-ai.github.io/langgraph/) state
+machine) runs the steps below and can try a second time:
+
+```mermaid
+graph LR
+  route --> retrieve --> answer --> verify
+  verify -- ok --> done([answer])
+  verify -- "no citable answer (1st try)" --> rewrite
+  rewrite -- "legal wording" --> retrieve
+  rewrite -- "out of scope" --> refuse([refusal])
+  verify -- "2nd try failed" --> refuse
+```
+
+- **Route** (plain code): detect the language, and if the question names one law ("CRA",
+  "KI-Verordnung"), search only that law.
+- **Verify** (plain code): the answer must cite at least one provision we retrieved.
+- **Rewrite** (one small LLM call, only after a failed first try): restate the question in the
+  law's own words. The AI Act never says "chatbot"; Article 50 says "AI systems intended to
+  interact directly with natural persons". At most 3 LLM calls per question.
+- `ANSWER_MODE=pipeline` switches back to the one-pass pipeline. See
+  [ADR 0008](docs/adr/0008-agent-with-one-retry.md).
+
+Each attempt:
 
 1. **Retrieve:** hybrid search in the question's language (detected automatically).
 2. **Select context:** the top 6 provisions, at most 2 chunks each, about 1,500 tokens.
