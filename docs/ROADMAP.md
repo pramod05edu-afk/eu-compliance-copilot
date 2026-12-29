@@ -69,7 +69,7 @@ Every step has a guide in `docs/steps/` with concepts, trade-offs and interview 
 | 2 | **Retrieval:** BM25 baseline, then dense embeddings, then hybrid with reciprocal-rank fusion | 10 | One command prints Recall@5 for BM25, dense and hybrid side by side |
 | 3 | **Golden set + eval gate:** 80 questions (60 EN, 20 DE; 10 unanswerable), labelled by article ID; CI fails if Recall@5 drops | 12 | A PR that breaks retrieval turns CI red |
 | 4 | **Answers + first deploy:** grounded prompt, Pydantic output with citations, citation check, refusals; **rate limiting + input length caps**; Docker image to GHCR; **continuous deploy to Render** (pinned image digest), tag `v0.1.0`; **post-deploy smoke test**; free plan sleeps when idle | 17 | A public URL answers a question with a correct article citation, and the deploy job's smoke test is green |
-| 5 | **Agent + MCP:** LangGraph route, retrieve, answer, verify, retry once; MCP server with `search_articles` and `get_article` | 10 | Claude Desktop or MCP Inspector calls your tools and gets articles back |
+| 5 | **Agent + MCP** (two PRs): 5a LangGraph route, retrieve, answer, verify, rewrite the query and retry once (fixes "chatbot" → Art. 50); 5b MCP server with `search_articles` and `get_article` | 10 | Claude Desktop or MCP Inspector calls your tools and gets articles back |
 | 6 | **Quality and monitoring:** LLM-as-judge for faithfulness on 30 answers you also label (Cohen's κ); prompt-injection tests; Langfuse traces with cost and latency per request | 8 | README shows judge agreement, and a Langfuse screenshot shows a full trace |
 | 7 | **Release:** v1.0.0, CHANGELOG, README results table, architecture picture, 2-minute demo video, CV and LinkedIn update | 6 | CV line and demo video are live |
 

@@ -5,13 +5,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from importlib.resources import files
-from typing import Annotated
+from typing import Annotated, Protocol
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, field_validator
 
 from compliance_copilot import __version__
+from compliance_copilot.agent.graph import CopilotAgent
 from compliance_copilot.answer.models import Answer
 from compliance_copilot.answer.service import AnswerService
 from compliance_copilot.api.ratelimit import RateLimiter, client_key
@@ -33,9 +34,16 @@ def get_retrievers() -> dict[str, Retriever]:
     }
 
 
+class Answerer(Protocol):
+    """The one-pass pipeline and the agent both look like this."""
+
+    def answer(self, question: str, lang: str | None = None) -> Answer: ...
+
+
 @lru_cache
-def get_service() -> AnswerService:
-    """Retrievers plus the LLM client. Needs LLM_API_KEY."""
+def get_service() -> Answerer:
+    """Retrievers plus the LLM client, wrapped in the agent unless ANSWER_MODE=pipeline.
+    Needs LLM_API_KEY."""
     settings = get_settings()
     if settings.llm_api_key is None:
         raise HTTPException(503, "LLM is not configured (set LLM_API_KEY)")
@@ -47,7 +55,8 @@ def get_service() -> AnswerService:
         reasoning_effort=settings.llm_reasoning_effort or None,
         timeout=settings.llm_timeout_seconds,
     )
-    return AnswerService(retrievers, llm)
+    service = AnswerService(retrievers, llm)
+    return service if settings.answer_mode == "pipeline" else CopilotAgent(service)
 
 
 @lru_cache
@@ -123,7 +132,7 @@ def ask(
     body: AskRequest,
     request: Request,
     limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
-    service: Annotated[AnswerService, Depends(get_service)],
+    service: Annotated[Answerer, Depends(get_service)],
 ) -> Answer:
     """Answer a question about the AI Act or the CRA, with checked citations."""
     peer = request.client.host if request.client else None

@@ -52,3 +52,5 @@ class Answer(BaseModel):
     dropped_citations: list[str] = Field(default_factory=list)  # cited but not retrieved
     model: str
     latency_ms: int
+    steps: list[str] = Field(default_factory=list)  # agent trace, e.g. ["route", "retrieve", ...]
+    rewritten_query: str | None = None  # set when the agent retried with legal vocabulary

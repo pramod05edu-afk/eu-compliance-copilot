@@ -6,6 +6,7 @@ strict schema → keep only citations we actually retrieved → refuse if nothin
 
 import time
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 
 from compliance_copilot.answer.lang import detect_lang
 from compliance_copilot.answer.models import Answer, Citation, LLMAnswer, llm_answer_schema
@@ -64,8 +65,22 @@ def select_context(
     return selected
 
 
+@dataclass(frozen=True)
+class Draft:
+    """One LLM attempt, already checked: only citations we retrieved survive."""
+
+    answer: str
+    citations: list[str]
+    dropped: list[str]
+    refusal: str | None = None  # "not_answerable" | "no_valid_citation" | "no_context"
+
+
 class AnswerService:
-    """Wires retrieval and the LLM together. One instance serves both languages."""
+    """Wires retrieval and the LLM together. One instance serves both languages.
+
+    ``answer`` is the fixed one-pass pipeline (Step 4). The agent (Step 5) calls the
+    same building blocks, ``retrieve``, ``draft`` and ``finish``, in a loop.
+    """
 
     def __init__(
         self,
@@ -77,37 +92,22 @@ class AnswerService:
         self.llm = llm
         self._clock = clock
 
-    def answer(self, question: str, lang: str | None = None) -> Answer:
-        start = self._clock()
+    def language(self, question: str, lang: str | None) -> str:
         language = lang or detect_lang(question)
-        if language not in self.retrievers:
-            language = "en"
-        hits = self.retrievers[language].search(question, k=SEARCH_DEPTH)
-        context_chunks = select_context([hit.chunk for hit in hits])
-        retrieved = list(context_chunks)
+        return language if language in self.retrievers else "en"
 
-        def result(
-            answer: str,
-            citations: list[Citation],
-            reason: str | None = None,
-            dropped: list[str] | None = None,
-        ) -> Answer:
-            return Answer(
-                question=question,
-                lang=language,
-                answer=answer,
-                citations=citations,
-                refused=reason is not None,
-                refusal_reason=reason,
-                retrieved=retrieved,
-                dropped_citations=dropped or [],
-                model=self.llm.model,
-                latency_ms=int((self._clock() - start) * 1000),
-            )
+    def search(self, query: str, language: str) -> list[Chunk]:
+        """Ranked chunks for a query (best first)."""
+        return [hit.chunk for hit in self.retrievers[language].search(query, k=SEARCH_DEPTH)]
 
+    def retrieve(self, query: str, language: str) -> dict[str, list[Chunk]]:
+        return select_context(self.search(query, language))
+
+    def draft(self, question: str, language: str, context_chunks: dict[str, list[Chunk]]) -> Draft:
+        """Ask the LLM once and check its citations against what we sent."""
         if not context_chunks:
-            return result(REFUSALS[language], [], reason="no_context")
-
+            return Draft(REFUSALS[language], [], [], "no_context")
+        retrieved = list(context_chunks)
         user = build_user_prompt(question, language, build_context(context_chunks))
         raw = self.llm.complete_json(SYSTEM_PROMPT, user, llm_answer_schema(retrieved))
         try:
@@ -118,11 +118,44 @@ class AnswerService:
         valid = [c for c in dict.fromkeys(parsed.citations) if c in context_chunks]
         dropped = [c for c in parsed.citations if c not in context_chunks]
         if not parsed.answerable:
-            return result(parsed.answer or REFUSALS[language], [], "not_answerable", dropped)
+            return Draft(parsed.answer or REFUSALS[language], [], dropped, "not_answerable")
         if not valid:
-            return result(REFUSALS[language], [], "no_valid_citation", dropped)
+            return Draft(REFUSALS[language], [], dropped, "no_valid_citation")
+        return Draft(parsed.answer, valid, dropped)
+
+    def finish(
+        self,
+        question: str,
+        language: str,
+        context_chunks: dict[str, list[Chunk]],
+        draft: Draft,
+        start: float,
+        steps: list[str] | None = None,
+        rewritten_query: str | None = None,
+    ) -> Answer:
+        """Turn a checked draft into the API response."""
         citations = [
             Citation(id=c, label=context_chunks[c][0].heading, url=eurlex_url(c, language))
-            for c in valid
+            for c in draft.citations
         ]
-        return result(parsed.answer, citations, dropped=dropped)
+        return Answer(
+            question=question,
+            lang=language,
+            answer=draft.answer,
+            citations=citations,
+            refused=draft.refusal is not None,
+            refusal_reason=draft.refusal,
+            retrieved=list(context_chunks),
+            dropped_citations=draft.dropped,
+            model=self.llm.model,
+            latency_ms=int((self._clock() - start) * 1000),
+            steps=steps or [],
+            rewritten_query=rewritten_query,
+        )
+
+    def answer(self, question: str, lang: str | None = None) -> Answer:
+        start = self._clock()
+        language = self.language(question, lang)
+        context_chunks = self.retrieve(question, language)
+        draft = self.draft(question, language, context_chunks)
+        return self.finish(question, language, context_chunks, draft, start)

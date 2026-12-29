@@ -28,7 +28,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     for citation in answer.citations:
         print(f"  - {citation.label}  {citation.url}")
     status = f"refused ({answer.refusal_reason})" if answer.refused else "answered"
-    print(f"\n[{status} · {answer.model} · {answer.latency_ms} ms]")
+    if answer.rewritten_query:
+        print(f"\n(searched again as: {answer.rewritten_query})")
+    steps = f" · {' > '.join(answer.steps)}" if answer.steps else ""
+    print(f"\n[{status} · {answer.model} · {answer.latency_ms} ms{steps}]")
     return 0
 
 

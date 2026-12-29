@@ -59,7 +59,8 @@ gate failed it** (MRR 0.744 vs 0.773 baseline, a drop of 0.030 against a toleran
   BM25 fallback keeps the service answering if they do.
 - The eval gate needs `EMBEDDING_API_KEY` as a repository secret (and a Dependabot secret, so
   Dependabot PRs can run it). The corpus is re-embedded only when the index cache misses.
-- The baseline must be re-measured with the new embedder (done in the Step 4c PR).
+- The baseline was re-measured with the new embedder. Golden-set hybrid Recall@5 went from 0.893 to **0.979**
+  (EN 0.923 → 0.971, DE 0.806 → 1.000) and MRR from 0.773 to **0.842**, so the move also improved quality.
 - Render free sleeps after 15 minutes without traffic; the first request after that takes about a
   minute. Acceptable for a portfolio demo; the README says so.
 - Questions are sent to Jina's API. The corpus is public law text and the demo is anonymous,
