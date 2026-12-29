@@ -7,11 +7,11 @@ regulations (EU AI Act and Cyber Resilience Act) with exact article citations.
 Its quality is measured by an evaluation suite that runs on every pull request,
 and every merge to `main` is deployed automatically and smoke-tested.
 
-**Live demo:** _RENDER_URL_ (free plan: the first request after 15 idle minutes takes about a minute)
+**Live demo:** https://eu-compliance-copilot.onrender.com (free plan: the first request after 15 idle minutes takes about a minute)
 
 > Research demo, not legal advice.
 
-> Status: **Step 4c, continuous deployment to Render.** See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **v0.1.0 deployed** (Steps 0-4 done). Next: Step 5, agent + MCP server. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
