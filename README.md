@@ -11,7 +11,7 @@ and every merge to `main` is deployed automatically and smoke-tested.
 
 > Research demo, not legal advice.
 
-> Status: **v0.1.0 deployed** (Steps 0-4 done). **Step 5a, the agent,** is in; next is Step 5b, the MCP server. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
+> Status: **v0.1.0 deployed** (Steps 0-4 done). Step 5 (agent + MCP server) is in; next is Step 6, quality and monitoring. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan.
 
 ## Quick start
 
@@ -47,6 +47,24 @@ The image contains the verified corpus and the dense index (no local model). It 
 user, calls only the LLM and embedding APIs, is 385 MB, and uses about 85 MB of RAM.
 See [ADR 0006](docs/adr/0006-container-image.md) and [ADR 0007](docs/adr/0007-hosting-and-api-embeddings.md).
 
+### Use it from Claude Desktop (MCP)
+
+`copilot-mcp` serves the corpus as two read-only [MCP](https://modelcontextprotocol.io) tools,
+`search_articles` and `get_article`, so Claude (or any MCP client) can search the AI Act and the
+CRA and read the official text. No LLM key needed. Add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "eu-compliance-copilot": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/eu-compliance-copilot", "copilot-mcp"]
+    }
+  }
+}
+```
+Run `uv run copilot-ingest all` once first. See [ADR 0009](docs/adr/0009-mcp-server.md).
+
 ## Deployment
 
 ```
@@ -68,6 +86,7 @@ src/compliance_copilot/   application code (src layout)
   api/                    FastAPI service: /ask, /health, one HTML page, rate limiting
   agent/                  LangGraph agent: route, retrieve, answer, verify, rewrite + retry
   answer/                 grounded prompt, citation check, refusals
+  mcp_server/             MCP server: search_articles and get_article tools (copilot-mcp)
   llm/                    one small client for any OpenAI-compatible API (Groq by default)
   ingest/                 download, parse and manifest for the regulations
   retrieval/              chunking, BM25, dense (API or local embeddings) and hybrid search

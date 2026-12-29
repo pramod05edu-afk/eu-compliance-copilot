@@ -1,6 +1,6 @@
 [project]
 name = "compliance-copilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Bilingual (DE/EN) RAG assistant for the EU AI Act and Cyber Resilience Act, with CI-gated evaluation."
 readme = "README.md"
 license = { text = "MIT" }
@@ -16,6 +16,7 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "snowballstemmer>=2.2",
     "langgraph>=1.3",
+    "mcp>=2.4",
 ]
 
 [project.optional-dependencies]
@@ -28,6 +29,7 @@ copilot-ingest = "compliance_copilot.ingest.cli:main"
 copilot-retrieval = "compliance_copilot.retrieval.cli:main"
 copilot-eval = "compliance_copilot.evaluation.cli:main"
 copilot-ask = "compliance_copilot.answer.cli:main"
+copilot-mcp = "compliance_copilot.mcp_server.server:main"
 
 [dependency-groups]
 dev = [
